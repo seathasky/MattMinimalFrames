@@ -781,6 +781,16 @@ local function IsNonSecretValue(value)
     return true
 end
 
+function MMF_Config.GetClassColor(classToken)
+    if not IsNonSecretValue(classToken) then
+        if C_ClassColor and C_ClassColor.GetClassColor then
+            return C_ClassColor.GetClassColor(classToken)
+        end
+        return nil
+    end
+    return classToken and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classToken]
+end
+
 local function SafeUnitIsUnit(unitA, unitB)
     if type(UnitIsUnit) ~= "function" then
         return false
@@ -892,11 +902,9 @@ function MMF_GetUnitColor(unit, sample)
         end
         local _, class = UnitClass(unit)
         if sample then class = sample.class end
-        if class and IsNonSecretValue(class) then
-            local colors = RAID_CLASS_COLORS[class]
-            if colors then
-                return colors.r, colors.g, colors.b
-            end
+        local color = MMF_Config.GetClassColor(class)
+        if color then
+            return color.r, color.g, color.b
         end
     else
         local isEnemy = sample and sample.isEnemy or (not sample and UnitIsEnemy("player", unit))

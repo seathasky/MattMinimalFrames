@@ -1002,12 +1002,12 @@ local function GetNameTextColor(unit, db, sample)
     end
 
     local isPlayerUnit = sample and sample.isPlayer or (not sample and unitExists and UnitIsPlayer and UnitIsPlayer(unit))
-    if usePlayerClassColor and isPlayerUnit and UnitClass and RAID_CLASS_COLORS then
+    if usePlayerClassColor and isPlayerUnit and UnitClass then
         local _, classToken = UnitClass(unit)
         if sample then classToken=sample.class end
-        local classColor = NotSecretValue(classToken) and classToken and RAID_CLASS_COLORS[classToken]
+        local classColor = cfg.GetClassColor(classToken)
         if classColor then
-            return classColor.r or 1, classColor.g or 1, classColor.b or 1
+            return classColor.r, classColor.g, classColor.b
         end
     end
 

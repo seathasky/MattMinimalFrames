@@ -6,7 +6,7 @@ local function NotSecretValue(value)
 end
 
 local function ApplyRaidMarkerTexture(texture, index)
-    if not texture or not index then return false end
+    if not texture or (NotSecretValue(index) and not index) then return false end
 
     if SetRaidTargetIconTexture then
         local ok = pcall(SetRaidTargetIconTexture, texture, index)
@@ -38,7 +38,14 @@ end
 
 local function UpdateFrameTargetMarker(frame)
     if not frame or not frame.targetMarker then return end
-    if not MattMinimalFramesDB or MattMinimalFramesDB.showTargetMarkers ~= true then
+    local designer = MMF_Designer
+    local enabled
+    if designer and designer.ready then
+        enabled = designer.IsEnabled(frame.mmfDesignerKey, "raidMarker")
+    else
+        enabled = MattMinimalFramesDB and MattMinimalFramesDB.showTargetMarkers == true
+    end
+    if not enabled then
         frame.targetMarker:Hide()
         return
     end
@@ -47,10 +54,6 @@ local function UpdateFrameTargetMarker(frame)
         return
     end
     local index = GetRaidTargetIndex(frame.unit)
-    if not index then
-        frame.targetMarker:Hide()
-        return
-    end
     local applied = ApplyRaidMarkerTexture(frame.targetMarker, index)
     if not applied then
         frame.targetMarker:Hide()

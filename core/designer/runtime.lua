@@ -149,6 +149,7 @@ end
 function D.UpdateExtras(frame)
     if not D.ready or not frame or not frame.mmfDesignerKey then return end
     local unit,key=frame.unit,frame.mmfDesignerKey
+    MMF_FrameFactoryTargetMarkers.UpdateFrameTargetMarker(frame)
     if frame.shamanTotemTimers and not frame.mmfPreview then MMF_TotemTimers.Update(frame) end
     local exists=IsTrue(UnitExists,unit)
     if not exists then
@@ -225,12 +226,6 @@ function D.UpdateExtras(frame)
     if frame.designerResurrection then
         MMF_ExtraVisuals.Resurrection(frame.designerResurrection)
         Display(frame.designerResurrection,Enabled("resurrection") and IsTrue(UnitHasIncomingResurrection,unit))
-    end
-    if frame.targetMarker then
-        local index=Public(GetRaidTargetIndex,unit)
-        local show=Enabled("raidMarker") and type(index)=="number" and index>=1 and index<=8
-        if show then MMF_ExtraVisuals.RaidMarker(frame.targetMarker,index) end
-        Display(frame.targetMarker,show)
     end
     if frame.pvpFlagText then
         frame.pvpFlagText:SetText("PvP")
